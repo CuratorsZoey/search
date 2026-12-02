@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Search · 排序公式設定與 Log</title>
+  <style>
+    :root{--blue:#1684f5;--ink:#102a43;--muted:#718096;--line:#e5ebf0;--bg:#f5f7fa;--green:#52c41a}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:14px Arial,"Microsoft JhengHei",sans-serif}
+    .top{height:54px;background:#031b2d;color:#fff;display:flex;align-items:center;gap:10px;padding:0 20px;letter-spacing:2px;font-size:13px;font-weight:600}.mark{width:29px;height:29px;border:1px solid #fff;border-radius:50%;display:grid;place-items:center;font-size:16px}
+    .shell{display:flex;min-height:calc(100vh - 54px)}.side{width:235px;flex:none;background:#fff;border-right:1px solid #edf0f2;padding-top:4px}.nav{height:47px;padding:0 25px;display:flex;align-items:center;color:#11243a}.nav.section{background:#fafafa;color:var(--blue)}.nav.sub{padding-left:50px}.nav.active{background:#e6f7ff;color:var(--blue);border-right:2px solid var(--blue)}
+    main{flex:1;padding:31px 44px 54px;max-width:1640px}.heading{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px}.heading h1{margin:0;font-size:28px}.heading p{color:#66788a;margin:7px 0}.internal{border:1px solid #91d5ff;color:#1677c8;background:#e6f7ff;border-radius:3px;padding:3px 8px;font-size:12px}
+    .tabs{display:flex;border-bottom:1px solid var(--line);gap:34px;margin-bottom:18px}.tab{padding:0 0 13px;color:#334e68}.tab.active{color:var(--blue);border-bottom:2px solid var(--blue)}.content{display:grid;grid-template-columns:minmax(540px,800px) minmax(360px,1fr);gap:20px;align-items:start}
+    .card{background:#fff;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.06)}.published{border-left:4px solid var(--green);padding:20px 24px;margin-bottom:18px}.title-row{display:flex;justify-content:space-between;align-items:center}.state-title{font-weight:700;font-size:16px}.hint{font-size:12px;color:#7b8b9c;margin-top:5px;line-height:1.55}.tag{color:#389e0d;border:1px solid #b7eb8f;background:#f6ffed;border-radius:3px;padding:2px 7px;font-size:12px}.formula{margin-top:12px;background:#f7fafc;border:1px solid var(--line);border-radius:3px;padding:13px;font:13px Consolas,"Microsoft JhengHei",monospace;line-height:1.6;overflow-wrap:anywhere}
+    .settings{padding:26px 28px}.settings h2{font-size:16px;margin:5px 0}.settings>p{color:#66788a;margin:5px 0 24px}.divider{height:1px;background:#edf1f5;margin:20px 0}.fields{display:grid;grid-template-columns:1fr 1fr;gap:26px 18px}.field label{display:block;margin-bottom:9px}.field input{width:100%;height:31px;border:1px solid #d9d9d9;border-radius:2px;padding:4px 11px;font-size:14px}.field input:disabled{background:#f5f5f5;color:#aaa}.buttons{display:flex;gap:8px;flex-wrap:wrap}.btn{height:32px;border:1px solid #d9d9d9;border-radius:3px;background:#fff;padding:0 13px;color:#102a43;cursor:pointer}.btn:hover{border-color:var(--blue);color:var(--blue)}.btn.primary{background:#1890ff;color:#fff;border-color:#1890ff}.btn:disabled{cursor:not-allowed;color:#aaa;background:#f5f5f5;border-color:#e5e5e5}
+    .log-card{overflow:hidden}.log-head{padding:20px 20px 14px;border-bottom:1px solid var(--line)}.log-head h2{margin:0;font-size:16px}.log-head p{margin:5px 0 0;color:#718096;font-size:12px;line-height:1.5}.log-list{max-height:483px;overflow:auto}.log-item{position:relative;padding:14px 18px 14px 34px;border-bottom:1px solid #f0f2f5;cursor:pointer}.log-item:last-child{border-bottom:none}.log-item:before{content:"";position:absolute;left:18px;top:20px;width:8px;height:8px;border:2px solid #91caff;border-radius:50%;background:#fff}.log-item:not(:last-child):after{content:"";position:absolute;left:22px;top:32px;bottom:-2px;width:1px;background:#d6e4f0}.log-item:hover,.log-item.selected{background:#f0f8ff}.log-item.selected{box-shadow:inset 3px 0 var(--blue)}.time{font-size:13px;font-weight:700;color:#173b5c}.meta{color:#7b8b9c;font-size:12px;margin-top:4px}.change{display:inline-block;margin-top:7px;padding:2px 6px;border-radius:2px;background:#f6ffed;color:#389e0d;font-size:11px}.log-detail{border-top:1px solid var(--line);background:#fafcff;padding:16px 20px}.log-detail h3{font-size:13px;margin:0 0 10px}.snapshot{display:grid;grid-template-columns:1fr 1fr;gap:7px 14px;font-size:12px}.snapshot div{display:flex;justify-content:space-between;border-bottom:1px dashed #e5ebf0;padding-bottom:4px}.snapshot span:last-child{font-family:Consolas,monospace;color:#1677c8}.empty{padding:34px 20px;color:#7b8b9c;text-align:center}.toast{position:fixed;right:24px;bottom:24px;background:#fff;border:1px solid #b7eb8f;box-shadow:0 3px 10px rgba(0,0,0,.12);border-radius:4px;padding:12px 16px;color:#389e0d;display:none}.toast.show{display:block}
+    @media(max-width:1050px){.content{grid-template-columns:1fr}.log-list{max-height:260px}}@media(max-width:760px){.side{display:none}main{padding:22px 18px}.fields{grid-template-columns:1fr}.heading{display:block}.internal{display:inline-block;margin-top:10px}}
+  </style>
+</head>
+<body>
+  <header class="top"><span class="mark">≡</span><span>CURATORS</span><span style="letter-spacing:1px;font-weight:400">of TRAVEL</span></header>
+  <div class="shell"><aside class="side"><div class="nav">Dashboard</div><div class="nav">Client</div><div class="nav">Membership List</div><div class="nav">Non-GDS Orders　⌄</div><div class="nav">Orders　⌄</div><div class="nav">Management　⌃</div><div class="nav section">Public settings　⌃</div><div class="nav sub">Announcement</div><div class="nav sub">Homepage</div><div class="nav sub">Event page</div><div class="nav sub active">Search</div><div class="nav sub">Collection</div></aside>
+  <main><div class="heading"><div><h1>Search</h1><p>搜尋排序驗證中心：管理釘選酒店、模擬排序，再確認發布公式。</p></div><span class="internal">Internal only</span></div>
+    <nav class="tabs"><span class="tab">釘選酒店設定</span><span class="tab">前台搜尋模擬</span><span class="tab active">排序公式設定</span></nav>
+    <div class="content"><section><div class="card published"><div class="title-row"><div><div class="state-title">已發布至前台的公式</div><div class="hint">目前前台正式排序使用的版本</div></div><span class="tag">已發布</span></div><div class="formula" id="publishedFormula"></div></div>
+      <div class="card settings"><h2>草稿公式設定</h2><p>調整係數後，「前台搜尋模擬」會立即使用目前設定預覽；確認發布前不會影響真正前台。</p><div class="divider"></div><div class="fields">
+        <div class="field"><label>O30：有效訂單係數</label><input id="orders" type="number" min="0" step="0.1" value="1.0"><div class="hint">近 30 天有效訂單數</div></div>
+        <div class="field"><label>W30：收藏數量係數</label><input id="favorites" type="number" min="0" step="0.01" value="0.10"><div class="hint">預設為 0.10</div></div>
+        <div class="field"><label>V30：頁面瀏覽係數</label><input id="views" type="number" min="0" step="0.001" value="0.010"><div class="hint">預設為 0.01，會依是否帶入住日期顯示對應數值</div></div>
+        <div class="field"><label>NewBoost：新酒店加權係數</label><input id="newBoost" type="number" min="0" step="0.1" value="1.0"></div>
+        <div class="field"><label>FeedbackBoost：SurveyCake 評分係數</label><input id="feedback" type="number" min="0" step="0.1" value="1.0"></div>
+        <div class="field"><label>Availability：房況加權</label><input disabled value="1"><div class="hint">由每間酒店的可售房況資料自動帶入，不設固定全域係數。</div></div>
+      </div><div class="divider"></div><div class="buttons"><button class="btn" id="reset">還原預設值</button><button class="btn" id="save" disabled>儲存草稿</button><button class="btn primary" id="publish">確認發布至前台</button></div><div class="hint" id="dirtyHint" style="display:none;color:#d48806;margin-top:12px">尚有未儲存的調整；目前僅反映於模擬頁。</div></div></section>
+      <aside class="card log-card"><div class="log-head"><h2>公式更新 Log</h2><p>每次儲存草稿或發布時，系統會依更新時間保留當次完整係數快照。點選紀錄可查看當次儲存的值。</p></div><div class="log-list" id="logList"></div><div class="log-detail" id="logDetail"></div></aside>
+    </div></main></div><div class="toast" id="toast"></div>
+  <script>
+    const defaults={orders:1,favorites:.10,views:.010,newBoost:1,feedback:1};
+    let published={...defaults}, saved={...defaults}, selectedId=null;
+    let logs=[
+      {id:1,time:'2026/12/02 14:30:12',action:'發布至前台',by:'Amber Lin',values:{orders:1,favorites:.10,views:.010,newBoost:1,feedback:1}},
+      {id:2,time:'2026/12/02 11:18:45',action:'儲存草稿',by:'Amber Lin',values:{orders:1,favorites:.08,views:.010,newBoost:1,feedback:1}},
+      {id:3,time:'2026/12/01 16:42:08',action:'儲存草稿',by:'Kevin Chen',values:{orders:.9,favorites:.08,views:.012,newBoost:1,feedback:.8}}
+    ];
+    const labels={orders:'O30',favorites:'W30',views:'V30',newBoost:'NewBoost',feedback:'FeedbackBoost'};
+    const inputs=Object.keys(defaults).map(k=>document.getElementById(k));
+    const values=()=>Object.fromEntries(Object.keys(defaults).map(k=>[k,Number(document.getElementById(k).value)||0]));
+    const equal=(a,b)=>Object.keys(defaults).every(k=>a[k]===b[k]);
+    const format=v=>Number(v).toLocaleString('zh-TW',{minimumFractionDigits:v<.1?3:(v<1?2:1),maximumFractionDigits:3});
+    const formula=v=>`Score = Availability × (${format(v.orders)} × O30 + ${format(v.favorites)} × W30 + ${format(v.views)} × V30 + ${format(v.newBoost)} × NewBoost + ${format(v.feedback)} × FeedbackBoost)`;
+    function now(){return new Intl.DateTimeFormat('zh-TW',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date()).replace(/\//g,'/').replace(',', '');}
+    function renderPublished(){document.getElementById('publishedFormula').textContent=formula(published)}
+    function renderLog(){const list=document.getElementById('logList');if(!logs.length){list.innerHTML='<div class="empty">尚無更新紀錄</div>';return}list.innerHTML=logs.map(x=>`<div class="log-item ${x.id===selectedId?'selected':''}" data-id="${x.id}"><div class="time">${x.time}</div><div class="meta">${x.action} · ${x.by}</div><span class="change">已儲存完整係數快照</span></div>`).join('');list.querySelectorAll('.log-item').forEach(el=>el.onclick=()=>{selectedId=Number(el.dataset.id);renderLog();renderDetail()});}
+    function renderDetail(){const box=document.getElementById('logDetail'),log=logs.find(x=>x.id===selectedId)||logs[0];if(!log){box.innerHTML='';return}box.innerHTML=`<h3>本次儲存的係數</h3><div class="snapshot">${Object.keys(labels).map(k=>`<div><span>${labels[k]}</span><span>${format(log.values[k])}</span></div>`).join('')}</div>`;}
+    function updateDirty(){const dirty=!equal(values(),saved);document.getElementById('save').disabled=!dirty;document.getElementById('dirtyHint').style.display=dirty?'block':'none'}
+    function createLog(action){const v=values();logs.unshift({id:Date.now(),time:now(),action,by:'目前使用者',values:{...v}});selectedId=logs[0].id;renderLog();renderDetail();}
+    function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2400)}
+    inputs.forEach(i=>i.addEventListener('input',updateDirty));
+    document.getElementById('reset').onclick=()=>{Object.entries(defaults).forEach(([k,v])=>document.getElementById(k).value=v);updateDirty()};
+    document.getElementById('save').onclick=()=>{saved={...values()};createLog('儲存草稿');updateDirty();toast('草稿已儲存，已新增一筆 Log 紀錄。')};
+    document.getElementById('publish').onclick=()=>{published={...values()};saved={...values()};createLog('發布至前台');renderPublished();updateDirty();toast('公式已發布，已新增一筆 Log 紀錄。')};
+    selectedId=logs[0].id;renderPublished();renderLog();renderDetail();
+  </script>
+</body>
+</html>
